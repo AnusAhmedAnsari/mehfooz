@@ -116,6 +116,84 @@ export interface Database {
           },
         ];
       };
+      repair_evidence: {
+        Row: {
+          id: string;
+          incident_id: string;
+          submitter_id: string;
+          submission_key: string;
+          evidence_bucket: string;
+          evidence_path: string;
+          latitude: number | null;
+          longitude: number | null;
+          notes: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          incident_id: string;
+          submitter_id: string;
+          submission_key: string;
+          evidence_bucket?: string;
+          evidence_path: string;
+          latitude?: number | null;
+          longitude?: number | null;
+          notes?: string | null;
+          created_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["repair_evidence"]["Insert"]>;
+        Relationships: [];
+      };
+      report_reviews: {
+        Row: {
+          id: string;
+          report_id: string;
+          incident_id: string;
+          reviewer_id: string;
+          decision: "approve" | "reject";
+          reason: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          report_id: string;
+          incident_id: string;
+          reviewer_id: string;
+          decision: "approve" | "reject";
+          reason: string;
+          created_at?: string;
+        };
+        Update: {
+          decision?: "approve" | "reject";
+          reason?: string;
+        };
+        Relationships: [];
+      };
+      repair_reviews: {
+        Row: {
+          id: string;
+          incident_id: string;
+          repair_evidence_id: string;
+          reviewer_id: string;
+          decision: "approve" | "reject" | "request_more";
+          reason: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          incident_id: string;
+          repair_evidence_id: string;
+          reviewer_id: string;
+          decision: "approve" | "reject" | "request_more";
+          reason: string;
+          created_at?: string;
+        };
+        Update: {
+          decision?: "approve" | "reject" | "request_more";
+          reason?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -189,6 +267,24 @@ export interface Database {
           duplicate_submission: boolean;
         }>;
       };
+      submit_repair_evidence_with_notes: {
+        Args: {
+          p_incident_id: string;
+          p_submission_key: string;
+          p_evidence_path: string;
+          p_latitude: number | null;
+          p_longitude: number | null;
+          p_notes: string | null;
+        };
+        Returns: Array<{
+          repair_evidence_id: string;
+          incident_id: string;
+          tracking_id: string;
+          status: IncidentStatus;
+          created_at: string;
+          duplicate_submission: boolean;
+        }>;
+      };
       review_repair_evidence: {
         Args: {
           p_repair_evidence_id: string;
@@ -200,6 +296,19 @@ export interface Database {
           tracking_id: string;
           status: IncidentStatus;
           decision: "approve" | "reject" | "request_more";
+        }>;
+      };
+      review_citizen_report: {
+        Args: {
+          p_report_id: string;
+          p_decision: "approve" | "reject";
+          p_reason: string;
+        };
+        Returns: Array<{
+          incident_id: string;
+          tracking_id: string;
+          status: IncidentStatus;
+          decision: "approve" | "reject";
         }>;
       };
     };

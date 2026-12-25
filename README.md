@@ -18,8 +18,9 @@ Mehfooz provides a structured citizen report flow, private evidence storage, AI-
 - Private report evidence storage
 - Gemini-assisted image assessment with transparent unavailable/error states
 - Public incident map and tracking by tracking ID
-- Repair evidence submission backed by Supabase authorization
-- Reviewer approve, reject, and request-more decisions
+- Reviewer triage of submitted reports, with private photo access and an audit reason
+- Worker repair evidence submission with notes and optional repair coordinates
+- Reviewer approve, reject, and request-more decisions for repair evidence
 - Server-managed role authorization and incident status history
 - Responsive Next.js public and dashboard interfaces
 
@@ -28,10 +29,11 @@ Mehfooz provides a structured citizen report flow, private evidence storage, AI-
 1. A citizen submits a photograph, location, and optional note.
 2. The server validates the image and creates or deduplicates an incident.
 3. Gemini produces advisory classification and confidence where configured.
-4. The incident is visible on the public map and available through its tracking ID.
-5. An authorized worker submits repair evidence.
-6. An authorized reviewer approves or rejects the evidence or requests more evidence.
-7. Approval resolves the incident; rejection returns it to an open review state.
+4. An authorized reviewer inspects the private report photo and accepts the report into the open-incident workflow or rejects it with a reason.
+5. The incident status is available by tracking ID and the public map.
+6. An authorized worker submits repair evidence, notes, and optional coordinates.
+7. An authorized reviewer approves or rejects the evidence or requests more evidence.
+8. Approval resolves the incident; rejection returns it to an open status for further work.
 
 ## Technology stack
 
@@ -100,15 +102,15 @@ Keep secret keys out of client code and never commit `.env.local`. The publishab
 
 1. Create a Supabase project.
 2. Apply migrations from `supabase/migrations` using the Supabase CLI or SQL editor.
-3. Create the `report-photos` and `repair-evidence` private storage buckets.
-4. Assign operational roles through Supabase `app_metadata.role` only:
+3. Apply every migration in timestamp order. The migrations create both storage buckets as private and install their access policies.
+4. Assign operational roles to trusted accounts through Supabase Auth Admin or a trusted server-side admin tool using `app_metadata` only:
 
 ```text
 app_metadata.role = worker
 app_metadata.role = reviewer
 ```
 
-Do not trust `user_metadata` for authorization. Review the migration RLS and storage policies before deployment.
+For example, set the auth user's app metadata to `{"role":"worker"}` or `{"role":"reviewer"}` from a trusted administrator context. Never expose a service key or create a public role-assignment endpoint. New registrations do not assign either role. Do not trust `user_metadata` for authorization. Review the migration RLS and storage policies before deployment.
 
 ## Gemini configuration
 
@@ -144,7 +146,6 @@ npm start
 
 ## Future scope
 
-- Complete authenticated worker and reviewer dashboards
 - Authority routing and complaint workflows
 - Push and email status notifications
 - Duplicate-hazard clustering
